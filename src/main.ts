@@ -21,6 +21,8 @@ interface Window {
     try { localStorage.setItem(k, v); } catch { /* private browsing: fine without it */ }
   };
 
+  new BookDates().print(document);
+
   // Contact details are put together here so that simple address harvesters miss them.
   const mail = ['proffnick1', 'gmail.com'].join('@');
   const phone = ['+234', '903', '431', '3685'];
@@ -111,9 +113,11 @@ interface Window {
   hint.textContent = 'Slide to open';
   stage.append(hint);
 
-  book.onOpen = () => hint.classList.add('gone');
+  const newYear = new NewYear(stage, byId('cover'));
+  book.onOpen = () => { hint.classList.add('gone'); newYear.stop(); };
   book.onSettle = (page, label) => {
     hint.classList.toggle('gone', book.isOpen);
+    if (book.isOpen) newYear.stop();
     controls.hidden = !book.isOpen;
     where.textContent = label;
     where.setAttribute('aria-label', `${label}. Go to contents`);
@@ -170,4 +174,8 @@ interface Window {
   const wanted = location.hash.slice(1);
   book.layout();
   if (wanted) book.open(wanted, true);
+  else if (NewYear.due()) {
+    hint.textContent = 'Happy New Year. Slide to open';
+    setTimeout(() => { if (!book.isOpen) void newYear.play(); }, 500);
+  }
 })();

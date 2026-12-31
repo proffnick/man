@@ -28,6 +28,20 @@ Keep two or three items as current work, so the page does not have to scroll.
 
 The repository and the site are public, so post only what anyone may read.
 
+## What changes by itself
+
+`src/dates.ts` works these out on the day of the visit, in Abuja's time:
+
+- the years on the cover, from 1990 to the current year
+- the years of experience, counted from May 2013
+- the "ISBN" on the title page and back cover, which is the day's date without
+  symbols. It is a decoration and not a registered ISBN.
+
+`src/newyear.ts` plays the New Year drops once for each visitor and stops for
+good after 31 January 2027. Until then, add `?newyear` to the address to see it
+again. After that, the file and its lines in `index.html` and `src/main.ts` can
+be removed.
+
 ## Change it
 
 - **Words and pages:** `index.html`. Each page is one `<section class="page">`.

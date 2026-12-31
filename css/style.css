@@ -113,6 +113,14 @@ blockquote{font-family:var(--display);font-weight:500;font-variation-settings:"o
 .cover-text h1 span{display:block}
 .cover-text h1{white-space:nowrap}
 .cover-text p{margin-top:.45em;color:#DCE5F2;font-size:calc(var(--fs)*1.02)}
+.cover-text .span{margin-top:.3em;color:#E7CB82;font-size:calc(var(--fs)*.9);font-variant-numeric:lining-nums}
+.cover-years{position:absolute;top:3.4%;right:5.6%;text-align:right;color:#0E2244;font-size:calc(var(--fs)*.88);line-height:1.22}
+.cover-years b{display:block;font-family:var(--display);font-weight:560;font-variation-settings:"opsz" 22;font-size:3.1em;line-height:.95;font-variant-numeric:lining-nums}
+.isbn{color:var(--soft);font-size:.86em;font-variant-numeric:lining-nums tabular-nums;margin-top:1.6em}
+.isbn-label{position:absolute;right:9%;bottom:5.5%;width:9.4em;background:var(--paper);color:var(--ink);padding:.55em .8em .7em;font-size:.86em;font-variant-numeric:lining-nums tabular-nums}
+.isbn-label p{text-align:center;margin-bottom:.35em;white-space:nowrap}
+.isbn-label svg{width:100%;height:3.3em}
+.new-year{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
 .cover::after,.back::after{content:"";position:absolute;inset:0;pointer-events:none}
 .cover::after{background:linear-gradient(90deg,rgba(5,14,32,.42) 0,rgba(255,255,255,.2) .9%,rgba(255,255,255,.04) 2.4%,rgba(5,14,32,0) 4%,rgba(5,14,32,.36) 5.2%,rgba(5,14,32,.16) 5.9%,rgba(255,255,255,.26) 6.8%,rgba(255,255,255,0) 8.6%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset -1px 0 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.35)}
 .endpaper{background:var(--navy)}
@@ -127,7 +135,7 @@ blockquote{font-family:var(--display);font-weight:500;font-variation-settings:"o
 .back::after{background:linear-gradient(270deg,rgba(5,14,32,.5) 0,rgba(255,255,255,.12) .9%,rgba(5,14,32,0) 4%,rgba(5,14,32,.45) 5.2%,rgba(255,255,255,.13) 6.8%,rgba(255,255,255,0) 8.6%)}
 
 @media (max-width:499px){.body{padding:2em 1.75em .8em}.right .folio{right:2em}.table{grid-template-columns:5.7em 1fr}.controls .where{min-width:12em;padding:0 2px}.line li{gap:1.1em;grid-template-columns:2.9em 1fr}.line li::before{left:3.4em}.line li::after{left:3.15em}}
-@media (max-height:519px){.work figure,.pair{flex:none}.cover-text p{display:none}}
+@media (max-height:519px){.work figure,.pair{flex:none}.cover-text p{display:none}.cover-years{font-size:calc(var(--fs)*.7)}}
 
 /* ---------- without the script: a plain, readable run of pages ---------- */
 html:not(.js) .book{max-width:620px;margin:0 auto;padding:20px 16px 60px;display:grid;gap:20px}
