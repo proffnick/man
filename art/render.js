@@ -1,0 +1,4 @@
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('file://'+__dirname+'/globe.html');await p.evaluate(d=>{window.DATA=d},JSON.parse(fs.readFileSync('eq.json')));
+const J={space:{w:1200,h:1440,space:true,stars:5200},paper:{w:1080,h:1080,mode:'paper',cx:.5,cy:.5,R:350,reach:.62,dust:900},night:{w:1180,h:1180,mode:'night',cx:.5,cy:.5,R:377,reach:.62,dust:1100}};
+for(const [k,o] of Object.entries(J)){const u=await p.evaluate(async([o,q])=>{await draw(o);return document.getElementById('c').toDataURL('image/webp',q)},[o,k=='space'?.8:.76]);fs.writeFileSync(k+'.webp',Buffer.from(u.split(',')[1],'base64'));console.log(k,fs.statSync(k+'.webp').size)}await b.close()})()

@@ -42,6 +42,12 @@ good after 31 January 2027. Until then, add `?newyear` to the address to see it
 again. After that, the file and its lines in `index.html` and `src/main.ts` can
 be removed.
 
+## The globe
+
+`art/` holds the drawing of the globe: `eq.js` typesets the equations, `globe.html`
+wraps them on a sphere and scatters its edge into stars, `render.js` saves the
+pictures. It is only needed to draw it again and is not published with the site.
+
 ## Change it
 
 - **Words and pages:** `index.html`. Each page is one `<section class="page">`.

@@ -1,0 +1,58 @@
+<body style="margin:0;background:#888"><canvas id=c></canvas><script>
+let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296};
+const any=(a,b)=>a+(b-a)*rnd(), mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t), clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), ss=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)};
+// bands from south to north; the first equation of a band faces the reader
+const BANDS=[[0,.31,['euler','newton','zeta','F2','curlB','rsa','quad','poly','gauss','trig','mass']],
+[.30,.27,['gauss','mass','deriv','area','einst','shan','phi','basel','pyth']],[-.30,.27,['quad','rsa','schro','phi','cis','area','elim','boltz','divE']],
+[.56,.235,['basel','trig','ftc','log','heis','F2','bayes']],[-.56,.235,['einst','rsa','divE','bayes','F2','fourier']],
+[.79,.205,['schro','poly','fourier','rsa','phi','area']],[-.79,.205,['deriv','area','elim','mass','poly','basel']],
+[.99,.18,['cis','divE','elim','mass']],[-.99,.18,['shan','fourier','heis','pyth']],
+[1.165,.15,['heis','boltz','quad']],[-1.165,.15,['zeta','log','area']],
+[1.31,.12,['log','area']],[-1.31,.12,['trig','F2']],[1.43,.09,['pyth']],[-1.43,.09,['mass']]];
+const rot=(p,ax,az)=>{let [x,y,z]=p;[y,z]=[y*Math.cos(ax)-z*Math.sin(ax),y*Math.sin(ax)+z*Math.cos(ax)];return[x*Math.cos(az)-y*Math.sin(az),x*Math.sin(az)+y*Math.cos(az),z]};
+function glyphs(D){const out=[],box=[];for(const [lat,H,names] of BANDS){const cl=Math.cos(lat);const em=n=>{const q=D.E[n];return Math.min(H*.9/q.h,H*.66)};
+ let need=names.reduce((s,n)=>s+D.E[n].w*em(n),0);const sym=[];let i=0;const round=2*Math.PI*cl;const gap0=H*.26;
+ const list=names.map(n=>({q:D.E[n],e:em(n)}));let total=need+gap0*list.length;
+ while(total<round-H*1.0){const q=D.S[Math.floor(rnd()*D.S.length)];const e=Math.min(H*.62/q.h,H*.6);const at=1+Math.floor(rnd()*list.length);list.splice(at,0,{q,e});total+=q.w*e+gap0}
+ while(total>round*1.0&&list.length>1){const l=list.splice(1+Math.floor(list.length/2)-1||1,1)[0];total-=l.q.w*l.e+gap0}
+ const gap=gap0+(round-total)/list.length;let x=-list[0].q.w*list[0].e/2;
+ for(const {q,e} of list){for(const g of q.g)out.push(g.map(c=>c.map(([u,v])=>[(x+u*e)/cl,lat+v*e])));box.push([x/cl,(x+q.w*e)/cl,lat-q.h*e/2,lat+q.h*e/2]);x+=q.w*e+gap}}
+ // small symbols settle wherever there is room between the equations
+ const wrap=v=>Math.atan2(Math.sin(v),Math.cos(v));
+ for(let k=0;k<9000;k++){const lat=Math.asin(any(-.985,.985)),lon=any(-Math.PI,Math.PI),cl=Math.cos(lat);const q=D.S[Math.floor(rnd()*D.S.length)];const e=any(.026,.062);const w=q.w*e/cl/2,h=q.h*e/2,m=.012;
+  if(box.some(([a,b,c,d])=>{const mid=(a+b)/2;return Math.abs(wrap(lon-mid))<(b-a)/2+w+m/cl&&lat+h+m>c&&lat-h-m<d}))continue;
+  box.push([lon-w,lon+w,lat-h,lat+h]);for(const g of q.g)out.push(Object.assign(g.map(c=>c.map(([u,v])=>[lon-w+u*e/cl,lat+v*e])),{small:1}))}
+ return out}
+async function draw(o){const D=window.DATA;seed=o.seed||7;const c=document.getElementById('c');c.width=o.w;c.height=o.h;const g=c.getContext('2d');g.clearRect(0,0,o.w,o.h);
+ const night=o.mode!='paper';
+ if(o.space){const q=g.createRadialGradient(o.w*.5,o.h*.46,0,o.w*.5,o.h*.46,o.h*.75);q.addColorStop(0,'#17386b');q.addColorStop(.38,'#0f2448');q.addColorStop(1,'#050d1f');g.fillStyle=q;g.fillRect(0,0,o.w,o.h);
+  // dust: many soft clouds along a slanting band, blue at the edges and gold at the heart
+  g.globalCompositeOperation='lighter';for(let i=0;i<900;i++){const t=any(-1,1),off=(rnd()+rnd()+rnd()-1.5)*.34;const x=o.w*(.5+t*.62+off*.45),y=o.h*(.5-t*.42+off*.62);const r=any(.03,.16)*o.w*(1-Math.abs(t)*.3);const heart=Math.exp(-(off*off)/.02)*Math.exp(-t*t*.9);const col=mix([46,92,168],[214,160,82],clamp(heart*.95+any(-.2,.15)));const a=any(.012,.036);const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${col.map(Math.round)},${a})`);q.addColorStop(1,`rgba(${col.map(Math.round)},0)`);g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)}
+  g.globalCompositeOperation='source-over';for(let i=0;i<90;i++){const t=any(-1,1),off=(rnd()+rnd()-1)*.09;const x=o.w*(.5+t*.6+off),y=o.h*(.5-t*.41+off*1.4);const r=any(.02,.08)*o.w;const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(4,10,26,.10)');q.addColorStop(1,'rgba(4,10,26,0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)}
+  for(let i=0;i<o.stars;i++){let x=rnd()*o.w,y=rnd()*o.h;if(rnd()<.5){const t=any(-1,1),off=(rnd()+rnd()+rnd()-1.5)*.3;x=o.w*(.5+t*.62+off*.45);y=o.h*(.5-t*.42+off*.62)}const m=Math.pow(rnd(),16);const r=(.3+m*1.9)*o.w/1000;const a=.25+.75*rnd();const col=rnd()<.25?[246,222,170]:rnd()<.5?[190,214,250]:[255,255,255];g.fillStyle=`rgba(${col},${a})`;g.beginPath();g.arc(x,y,r,0,7);g.fill();if(m>.45){const R=r*7;const q=g.createRadialGradient(x,y,0,x,y,R);q.addColorStop(0,`rgba(${col},.3)`);q.addColorStop(1,`rgba(${col},0)`);g.fillStyle=q;g.fillRect(x-R,y-R,2*R,2*R)}}}
+ if(!o.R)return;
+ const cx=o.cx*o.w,cy=o.cy*o.h,R=o.R;const G=glyphs(D);
+ if(night){// air round the globe, and its dark body
+  let q=g.createRadialGradient(cx,cy,R*.9,cx,cy,R*1.32);q.addColorStop(0,'rgba(96,150,230,.34)');q.addColorStop(.18,'rgba(80,130,215,.16)');q.addColorStop(1,'rgba(80,130,215,0)');g.fillStyle=q;g.beginPath();g.arc(cx,cy,R*1.34,0,7);g.fill();
+  q=g.createRadialGradient(cx-R*.34,cy-R*.38,R*.05,cx,cy,R);q.addColorStop(0,'rgba(38,78,140,.92)');q.addColorStop(.55,'rgba(15,36,76,.95)');q.addColorStop(.93,'rgba(6,15,36,.96)');q.addColorStop(1,'rgba(40,84,150,.75)');g.fillStyle=q;g.beginPath();g.arc(cx,cy,R*1.012,0,7);g.fill()}
+ const items=G.map(P=>{let mx=0,my=0,n=0;P[0].forEach(([l,b])=>{mx+=l;my+=b;n++});mx/=n;my/=n;const at=(l,b)=>rot([Math.cos(b)*Math.sin(l),Math.sin(b),Math.cos(b)*Math.cos(l)],o.tx??.24,o.tz??-.16);const m=at(mx,my);return{P,at,m}}).sort((a,b)=>a.m[2]-b.m[2]);
+ const layer=document.createElement('canvas');layer.width=o.w;layer.height=o.h;const L=layer.getContext('2d');
+ for(const {P,at,m} of items){const [mx,my,mz]=m;const rr=Math.hypot(mx,my),th=Math.atan2(my,mx);
+  // two arms: at upper right and lower left the characters come loose and drift out
+  const arm=Math.max(Math.cos(th-.62),Math.cos(th-.62-Math.PI));const pull=ss(.5,1,arm)*ss(.84,1.0,rr);let ext=0;P[0].forEach(([l,b])=>{const p=at(l,b);ext=Math.max(ext,Math.hypot(p[0]-mx,p[1]-my))});let d=0;if(ext<.09&&rnd()<pull*1.05)d=(.1+Math.pow(rnd(),1.7)*o.reach)*Math.max(.6,pull);
+  const turn=-d*1.05,sc=(1+d)*1,shrink=1/(1+d*1.15),spin=d?any(-1,1)*Math.min(1.4,d*2):0;
+  const ca=Math.cos(turn),sa=Math.sin(turn);const bx=(mx*ca-my*sa)*sc,by=(mx*sa+my*ca)*sc;const cs=Math.cos(turn+spin)*shrink,sn=Math.sin(turn+spin)*shrink;
+  L.beginPath();for(const ring of P){ring.forEach(([l,b],i)=>{const p=at(l,b);let x=p[0]-mx,y=p[1]-my;[x,y]=[x*cs-y*sn,x*sn+y*cs];const X=cx+(bx+x)*R,Y=cy-(by+y)*R;i?L.lineTo(X,Y):L.moveTo(X,Y)});L.closePath()}
+  const lit=clamp(.5+.62*(mx*-.5+my*.55+Math.max(0,mz)*.62));let col,a;
+  if(night){col=mz<0&&!d?[120,160,220]:mix(mix([150,104,38],[226,180,92],ss(0,.55,lit)),[255,243,208],ss(.55,1,lit));a=mz<0?.09:.42+.58*ss(0,.5,mz);if(P.small)a*=.62;if(d)a=Math.max(a,.75)*Math.exp(-d*.75)}
+  else{col=mix([176,124,38],[92,60,10],ss(.05,.8,1-lit*.75));a=mz<0?.08:.6+.4*ss(0,.4,mz);if(P.small)a*=.6;if(d)a=Math.max(a,.7)*Math.exp(-d*.7)}
+  L.fillStyle=`rgba(${col.map(Math.round)},${a})`;L.fill()}
+ if(night){g.globalCompositeOperation='lighter';g.globalAlpha=.55;g.filter=`blur(${R*.022}px)`;g.drawImage(layer,0,0);g.filter='none';g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+ g.drawImage(layer,0,0);
+ // the finest dust, where the characters have become stars
+ for(let i=0;i<o.dust;i++){const k=rnd()<.5?0:Math.PI;const d=Math.pow(rnd(),1.25)*(o.reach*1.5);const th=k+.62-d*1.05+(rnd()+rnd()+rnd()-1.5)*(.55+d*.22);const rr=(1.0+d)*any(.97,1.05);const x=cx+Math.cos(th)*rr*R,y=cy-Math.sin(th)*rr*R;const r=(.0016+.006*Math.pow(rnd(),5))*R*1.35;const a=Math.exp(-d*.85)*any(.35,1);g.fillStyle=night?`rgba(${rnd()<.6?'250,226,170':'205,224,255'},${a})`:`rgba(150,106,34,${a*.85})`;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ // soft highlight so the globe reads as a ball
+ if(night){const q=g.createRadialGradient(cx-R*.42,cy-R*.5,0,cx-R*.42,cy-R*.5,R*.8);q.addColorStop(0,'rgba(190,215,255,.13)');q.addColorStop(1,'rgba(190,215,255,0)');g.fillStyle=q;g.beginPath();g.arc(cx,cy,R,0,7);g.fill()}
+ // edges melt away
+ if(!o.space){g.globalCompositeOperation='destination-in';const q=g.createRadialGradient(o.w/2,o.h/2,o.w*.38,o.w/2,o.h/2,o.w*.5);q.addColorStop(0,'#000');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,o.w,o.h);g.globalCompositeOperation='source-over'}
+}</script>
