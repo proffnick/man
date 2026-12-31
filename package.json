@@ -1,0 +1,13 @@
+{
+  "name": "man",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The profile book of Mberevwua Aondoyavga Nicholas",
+  "scripts": {
+    "build": "tsc -p .",
+    "watch": "tsc -p . --watch"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}
