@@ -5,7 +5,8 @@
  * burst on the surface, and what they throw up lands as liquid gold in the
  * shape of the year. Then it dries.
  *
- * It plays once for each visitor and never after 31 January 2027. To see it
+ * It plays once for each visitor and never after 31 January 2027. It waits until
+ * the page is in view, and counts as seen only once the year has formed. To see it
  * again before then, add ?newyear to the address.
  *
  * The drops are drawn as soft dots that add up to a height; a second pass cuts
@@ -24,7 +25,7 @@ interface Drop {
 }
 
 class NewYear {
-  private static readonly KEY = 'book-new-year-2027';
+  private static readonly KEY = 'book-new-year-2027-seen';
   private static readonly OPENS = Date.UTC(2026, 11, 30, 23); // 31 December 2026, 00:00 in Abuja
   private static readonly ENDS = Date.UTC(2027, 0, 31, 23); // 1 February 2027, 00:00 in Abuja
   private static readonly G = 2300;
@@ -33,7 +34,9 @@ class NewYear {
   private readonly drops: Drop[] = [];
   private readonly rest = 9.6;
   private stopAt = Infinity;
-  private began = 0;
+  private running = false;
+  /** Seconds the reader has really been watching. */
+  private clock = 0;
   private face: (x: number, y: number) => boolean = () => false;
 
   constructor(private readonly stage: HTMLElement, private readonly cover: HTMLElement) {}
@@ -46,7 +49,6 @@ class NewYear {
 
   /** Returns true if the drops are going to fall. */
   async play(): Promise<boolean> {
-    try { localStorage.setItem(NewYear.KEY, '1'); } catch { /* private browsing: it may play again */ }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
     const canvas = document.createElement('canvas');
     canvas.className = 'new-year';
@@ -54,6 +56,8 @@ class NewYear {
     const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
     if (!gl || !gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) return false;
     await document.fonts?.load('800 100px Literata', '2027').catch(() => undefined);
+    while (document.hidden) await new Promise((go) => document.addEventListener('visibilitychange', go, { once: true }));
+    if (this.stopAt < Infinity) return false;
     this.stage.append(canvas);
     const w = this.stage.clientWidth;
     const h = this.stage.clientHeight;
@@ -64,7 +68,7 @@ class NewYear {
 
   /** The reader has opened the book: dry quickly and get out of the way. */
   stop(): void {
-    if (this.began && this.stopAt === Infinity) this.stopAt = (performance.now() - this.began) / 1000;
+    if (this.stopAt === Infinity) this.stopAt = this.clock;
   }
 
   // ---- what falls where -----------------------------------------------------
@@ -256,17 +260,26 @@ class NewYear {
     gl.blendFunc(gl.ONE, gl.ONE);
     gl.clearColor(0, 0, 0, 0);
 
-    this.began = performance.now();
+    this.running = true;
+    let last = performance.now();
+    let seen = false;
     const end = (): void => {
       canvas.remove();
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       removeEventListener('resize', end);
-      this.began = 0;
+      this.running = false;
     };
     addEventListener('resize', end);
     const frame = (now: number): void => {
-      if (!this.began) return;
-      const t = (now - this.began) / 1000;
+      if (!this.running) return;
+      // A hidden page draws nothing, so time stands still until the reader is back.
+      this.clock += Math.min(0.1, Math.max(0, (now - last) / 1000));
+      last = now;
+      const t = this.clock;
+      if (!seen && t > 4.5) {
+        seen = true;
+        try { localStorage.setItem(NewYear.KEY, '1'); } catch { /* private browsing: it may play again */ }
+      }
       if (t > this.rest || t > this.stopAt + 0.5) return end();
       canvas.style.opacity = t > this.stopAt ? String(Math.max(0, 1 - (t - this.stopAt) / 0.45)) : '1';
       const n = this.pose(t, data, w / 2, h / 2);

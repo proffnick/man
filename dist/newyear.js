@@ -2,7 +2,7 @@
 class NewYear {
     stage;
     cover;
-    static KEY = 'book-new-year-2027';
+    static KEY = 'book-new-year-2027-seen';
     static OPENS = Date.UTC(2026, 11, 30, 23); // 31 December 2026, 00:00 in Abuja
     static ENDS = Date.UTC(2027, 0, 31, 23); // 1 February 2027, 00:00 in Abuja
     static G = 2300;
@@ -10,7 +10,9 @@ class NewYear {
     drops = [];
     rest = 9.6;
     stopAt = Infinity;
-    began = 0;
+    running = false;
+    /** Seconds the reader has really been watching. */
+    clock = 0;
     face = () => false;
     constructor(stage, cover) {
         this.stage = stage;
@@ -30,10 +32,6 @@ class NewYear {
     }
     /** Returns true if the drops are going to fall. */
     async play() {
-        try {
-            localStorage.setItem(NewYear.KEY, '1');
-        }
-        catch { /* private browsing: it may play again */ }
         if (matchMedia('(prefers-reduced-motion: reduce)').matches)
             return false;
         const canvas = document.createElement('canvas');
@@ -43,6 +41,10 @@ class NewYear {
         if (!gl || !gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float'))
             return false;
         await document.fonts?.load('800 100px Literata', '2027').catch(() => undefined);
+        while (document.hidden)
+            await new Promise((go) => document.addEventListener('visibilitychange', go, { once: true }));
+        if (this.stopAt < Infinity)
+            return false;
         this.stage.append(canvas);
         const w = this.stage.clientWidth;
         const h = this.stage.clientHeight;
@@ -52,8 +54,8 @@ class NewYear {
     }
     /** The reader has opened the book: dry quickly and get out of the way. */
     stop() {
-        if (this.began && this.stopAt === Infinity)
-            this.stopAt = (performance.now() - this.began) / 1000;
+        if (this.stopAt === Infinity)
+            this.stopAt = this.clock;
     }
     // ---- what falls where -----------------------------------------------------
     plan(w, h) {
@@ -250,18 +252,30 @@ class NewYear {
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.blendFunc(gl.ONE, gl.ONE);
         gl.clearColor(0, 0, 0, 0);
-        this.began = performance.now();
+        this.running = true;
+        let last = performance.now();
+        let seen = false;
         const end = () => {
             canvas.remove();
             gl.getExtension('WEBGL_lose_context')?.loseContext();
             removeEventListener('resize', end);
-            this.began = 0;
+            this.running = false;
         };
         addEventListener('resize', end);
         const frame = (now) => {
-            if (!this.began)
+            if (!this.running)
                 return;
-            const t = (now - this.began) / 1000;
+            // A hidden page draws nothing, so time stands still until the reader is back.
+            this.clock += Math.min(0.1, Math.max(0, (now - last) / 1000));
+            last = now;
+            const t = this.clock;
+            if (!seen && t > 4.5) {
+                seen = true;
+                try {
+                    localStorage.setItem(NewYear.KEY, '1');
+                }
+                catch { /* private browsing: it may play again */ }
+            }
             if (t > this.rest || t > this.stopAt + 0.5)
                 return end();
             canvas.style.opacity = t > this.stopAt ? String(Math.max(0, 1 - (t - this.stopAt) / 0.45)) : '1';

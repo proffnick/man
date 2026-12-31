@@ -34,7 +34,7 @@ The repository and the site are public, so post only what anyone may read.
 
 - the years on the cover, from 1990 to the current year
 - the years of experience, counted from May 2013
-- the "ISBN" on the title page and back cover, which is the day's date without
+- the "ISBN" on both covers and the title page, which is the day's date without
   symbols. It is a decoration and not a registered ISBN.
 
 `src/newyear.ts` plays the New Year drops once for each visitor and stops for
