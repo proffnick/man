@@ -3,7 +3,7 @@
  * in Abuja's time, so nobody has to change them by hand.
  */
 class BookDates {
-  private static readonly BORN = 1990;
+  private static readonly BEGAN = 2013;
   /** First month of paid work in software: May 2013. */
   private static readonly STARTED = { year: 2013, month: 5 };
 
@@ -36,7 +36,7 @@ class BookDates {
     const set = (key: string, text: string): void =>
       root.querySelectorAll(`[data-${key}]`).forEach((e) => (e.textContent = text));
     set('year', String(this.year));
-    set('span', `${BookDates.BORN} – ${this.year}`);
+    set('span', `${BookDates.BEGAN} – ${this.year}`);
     set('experience', String(this.experience));
     set('isbn', this.isbn);
     root.querySelectorAll('[data-barcode]').forEach((e) => e.replaceChildren(this.barcode()));

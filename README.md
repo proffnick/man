@@ -32,7 +32,7 @@ The repository and the site are public, so post only what anyone may read.
 
 `src/dates.ts` works these out on the day of the visit, in Abuja's time:
 
-- the years on the cover, from 1990 to the current year
+- the years on the cover, from 2013, when the work in software began, to the current year
 - the years of experience, counted from May 2013
 - the "ISBN" on both covers and the title page, which is the day's date without
   symbols. It is a decoration and not a registered ISBN.
